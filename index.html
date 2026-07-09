@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚠️ اختراق أمني | SECURITY BREACH</title>
+    <style>
+        /* ===== منع التحديد والسحب ===== */
+        * {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        img {
+            -webkit-user-drag: none;
+            user-drag: none;
+            pointer-events: none;
+        }
+
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            font-family: 'Courier New', 'Fira Code', 'Consolas', 'Monaco', monospace;
+            overflow-x: hidden;
+            overflow-y: auto;
+            height: 100vh;
+            width: 100vw;
+            cursor: default;
+            position: relative;
+        }
+
+        /* ===== VIGNETTE ===== */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(255, 0, 0, 0.15) 70%, rgba(139, 0, 0, 0.35) 100%);
+            animation: vignettePulse 2s ease-in-out infinite;
+        }
+        @keyframes vignettePulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        /* ===== MATRIX CANVAS ===== */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* ===== TOP ALERT BANNER (ثابت مع النص الكبير والصورة) ===== */
+        .top-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 50;
+            background: linear-gradient(180deg, #1a0000 0%, #4a0000 60%, transparent 100%);
+            padding: 15px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 3px solid #ff0000;
+            box-shadow: 0 0 60px rgba(255, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.9);
+            animation: bannerGlowFixed 1.5s ease-in-out infinite;
+            text-align: center;
+        }
+        @keyframes bannerGlowFixed {
+            0%, 100% { box-shadow: 0 0 60px rgba(255, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.9); }
+            50% { box-shadow: 0 0 100px rgba(255, 0, 0, 0.9), 0 10px 30px rgba(0, 0, 0, 0.95); }
+        }
+        .banner-title {
+            font-size: clamp(2.2rem, 10vw, 4.8rem);
+            font-weight: 900;
+            color: #ff1a1a;
+            text-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000, 0 0 120px #ff0000;
+            letter-spacing: 4px;
+            line-height: 1.3;
+            margin-bottom: 10px;
+            animation: titlePulse 1.8s ease-in-out infinite alternate;
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+        }
+        @keyframes titlePulse {
+            0% { transform: scale(1); text-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000; }
+            100% { transform: scale(1.03); text-shadow: 0 0 60px #ff0000, 0 0 120px #ff0000; }
+        }
+        .banner-image {
+            max-width: 280px;
+            width: 60%;
+            height: auto;
+            border-radius: 20px;
+            border: 2px solid #ff3333;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.5);
+            margin-top: 5px;
+            filter: drop-shadow(0 0 20px #ff000066);
+        }
+
+        /* ===== SECONDARY ALERT STRIP ===== */
+        .alert-strip {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 49;
+            background: #ff0000;
+            color: #000;
+            text-align: center;
+            font-size: clamp(9px, 1.5vw, 11px);
+            font-weight: bold;
+            letter-spacing: 3px;
+            padding: 3px 0;
+            font-family: 'Tahoma', sans-serif;
+            animation: stripFlash 0.8s step-end infinite;
+            pointer-events: none;
+            top: 155px; /* Adjust based on banner height */
+        }
+        @keyframes stripFlash {
+            0%, 100% { background: #ff0000; color: #000; }
+            50% { background: #000; color: #ff0000; border-bottom: 1px solid #ff0000; }
+        }
+
+        /* ===== FLOATING COMMANDS ===== */
+        .floating-commands {
+            position: fixed;
+            right: 10px;
+            top: 180px;
+            z-index: 45;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 220px;
+            pointer-events: none;
+        }
+        .floating-commands .cmd-item {
+            background: rgba(0, 0, 0, 0.85);
+            border-left: 3px solid #ff0000;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: clamp(9px, 1.2vw, 11px);
+            color: #ff6666;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+            animation: cmdSlideIn 0.3s ease forwards, cmdPulse 1.2s ease-in-out infinite;
+            opacity: 0;
+            transform: translateX(30px);
+            direction: ltr;
+            text-align: left;
+            border-right: 1px solid #330000;
+        }
+        @keyframes cmdSlideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes cmdPulse {
+            0%, 100% { border-left-color: #ff0000; }
+            50% { border-left-color: #ff6666; }
+        }
+        .floating-commands .cmd-item .cmd-icon {
+            margin-left: 6px;
+        }
+
+        /* ===== BOTTOM STATUS ===== */
+        .bottom-status {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 48;
+            background: #0a0000;
+            border-top: 1px solid #5a0000;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: clamp(8px, 1vw, 10px);
+            color: #888;
+            font-family: 'Courier New', monospace;
+            flex-wrap: wrap;
+            gap: 5px;
+            pointer-events: none;
+            animation: statusGlow 1.5s ease-in-out infinite;
+        }
+        @keyframes statusGlow {
+            0%, 100% { border-top-color: #5a0000; }
+            50% { border-top-color: #ff0000; }
+        }
+        .bottom-status .status-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .bottom-status .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #00ff41;
+            animation: dotBlink 0.8s step-end infinite;
+        }
+        .bottom-status .status-dot.red {
+            background: #ff0000;
+        }
+        @keyframes dotBlink {
+            50% { opacity: 0.2; }
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 200px 10px 50px;
+        }
+
+        /* ===== TERMINAL ===== */
+        .terminal {
+            background: #050505;
+            border: 2px solid #3a0000;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 750px;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.2), 0 0 80px rgba(0, 0, 0, 0.9), inset 0 0 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            animation: terminalGlowRed 2s ease-in-out infinite;
+        }
+        @keyframes terminalGlowRed {
+            0%, 100% { box-shadow: 0 0 40px rgba(255, 0, 0, 0.2), 0 0 80px rgba(0, 0, 0, 0.9); border-color: #3a0000; }
+            50% { box-shadow: 0 0 70px rgba(255, 0, 0, 0.5), 0 0 120px rgba(0, 0, 0, 0.95); border-color: #8b0000; }
+        }
+        .terminal-header {
+            background: #0a0000;
+            border-bottom: 1px solid #5a0000;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .terminal-dot.red {
+            background: #ff0000;
+            box-shadow: 0 0 8px #ff0000;
+        }
+        .terminal-dot.yellow {
+            background: #ff8800;
+            box-shadow: 0 0 8px #ff8800;
+        }
+        .terminal-dot.green {
+            background: #00ff00;
+            box-shadow: 0 0 8px #00ff00;
+        }
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            color: #ff3333;
+            font-size: clamp(9px, 1.4vw, 11px);
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            animation: titleBlink 1.5s step-end infinite;
+            text-shadow: 0 0 10px #ff0000;
+        }
+        @keyframes titleBlink {
+            0%, 70% { opacity: 1; }
+            71%, 100% { opacity: 0.4; }
+        }
+        .terminal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            font-size: clamp(10px, 1.6vw, 13px);
+            line-height: 1.7;
+            color: #00ff41;
+            min-height: 320px;
+            max-height: 50vh;
+            scroll-behavior: smooth;
+            direction: ltr;
+            text-align: left;
+            background: #020202;
+        }
+        .terminal-body::-webkit-scrollbar {
+            width: 5px;
+        }
+        .terminal-body::-webkit-scrollbar-track {
+            background: #0a0000;
+        }
+        .terminal-body::-webkit-scrollbar-thumb {
+            background: #5a0000;
+            border-radius: 3px;
+        }
+        .log-line {
+            margin: 2px 0;
+            opacity: 0;
+            animation: fadeInLine 0.25s forwards;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .log-line.visible {
+            opacity: 1;
+        }
+        @keyframes fadeInLine {
+            to { opacity: 1; }
+        }
+        .log-line .prefix {
+            color: #666;
+            margin-right: 4px;
+        }
+        .log-line .cmd {
+            color: #00e5ff;
+        }
+        .log-line .warning {
+            color: #ff6b00;
+        }
+        .log-line .danger {
+            color: #ff0a0a;
+            text-shadow: 0 0 8px rgba(255, 0, 0, 0.6);
+        }
+        .log-line .success {
+            color: #00ff41;
+        }
+        .log-line .highlight {
+            color: #fff;
+            font-weight: bold;
+        }
+        .log-line .critical {
+            color: #ff0000;
+            font-weight: bold;
+            font-size: 1.05em;
+            text-shadow: 0 0 15px #ff0000;
+            animation: criticalPulse 0.5s ease-in-out infinite;
+        }
+        @keyframes criticalPulse {
+            0%, 100% { text-shadow: 0 0 15px #ff0000; }
+            50% { text-shadow: 0 0 35px #ff0000, 0 0 60px #ff4444; }
+        }
+
+        /* ===== PROGRESS ===== */
+        .progress-container {
+            padding: 10px 16px;
+            flex-shrink: 0;
+            display: none;
+            background: #080000;
+            border-top: 1px solid #3a0000;
+        }
+        .progress-container.active {
+            display: block;
+        }
+        .progress-label {
+            color: #ff6666;
+            font-size: 10px;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        .progress-bar-outer {
+            background: #0a0000;
+            border: 1px solid #5a0000;
+            border-radius: 2px;
+            height: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #cc0000, #ff0000);
+            background-size: 200% 100%;
+            animation: progressShineRed 0.8s linear infinite;
+            border-radius: 1px;
+            transition: width 0.3s ease;
+            width: 0%;
+            box-shadow: 0 0 15px #ff0000;
+        }
+        @keyframes progressShineRed {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ===== CAMERA INDICATOR (بدون إيموجي) ===== */
+        .camera-indicator {
+            display: none;
+            position: fixed;
+            top: 80px;
+            right: 10px;
+            z-index: 55;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ff0000;
+            border-radius: 25px;
+            padding: 8px 16px;
+            animation: pulseRedBorder 0.7s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.7);
+        }
+        .camera-indicator.active {
+            display: flex;
+        }
+        .camera-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff0000;
+            box-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000;
+            animation: blinkFast 0.4s step-end infinite;
+        }
+        @keyframes blinkFast {
+            50% { opacity: 0.2; box-shadow: 0 0 4px #ff0000; }
+        }
+        @keyframes pulseRedBorder {
+            0%, 100% { border-color: #ff0000; box-shadow: 0 0 30px rgba(255, 0, 0, 0.7); }
+            50% { border-color: #ff6666; box-shadow: 0 0 50px rgba(255, 0, 0, 1); }
+        }
+        .camera-text {
+            color: #ff0000;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-family: 'Tahoma', 'Courier New', monospace;
+        }
+        /* إزالة الإيموجي من النص */
+
+        /* ===== WEBCAM POPUP (بدون إيموجي) ===== */
+        .webcam-popup {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            background: #000;
+            border: 2px solid #ff0000;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 180px;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+            animation: popupBounce 0.5s ease-out;
+        }
+        .webcam-popup.active {
+            display: block;
+        }
+        @keyframes popupBounce {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            60% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        .webcam-popup-header {
+            background: #8b0000;
+            color: #fff;
+            padding: 6px 10px;
+            font-size: 9px;
+            letter-spacing: 1px;
+            font-weight: bold;
+            text-align: center;
+            font-family: 'Tahoma', sans-serif;
+        }
+        .webcam-popup-body {
+            padding: 8px;
+            text-align: center;
+            color: #888;
+            font-size: 9px;
+            font-family: 'Tahoma', sans-serif;
+            position: relative;
+        }
+        .webcam-fake-img {
+            width: 100%;
+            height: 80px;
+            background: repeating-linear-gradient(0deg,
+                    #111 0px,
+                    #111 2px,
+                    #1a1a1a 2px,
+                    #1a1a1a 4px);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* إزالة الإيموجي من الخلفية */
+        .webcam-fake-img::after {
+            content: '';
+            /* لا نضع إيموجي */
+            display: none;
+        }
+        .webcam-fake-img .cam-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff0000;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            background: rgba(0,0,0,0.7);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #ff0000;
+        }
+        .webcam-popup-footer {
+            background: #0a0000;
+            padding: 5px;
+            text-align: center;
+            font-size: 8px;
+            color: #ff0000;
+            letter-spacing: 1px;
+            font-family: 'Tahoma', sans-serif;
+            animation: blinkText 0.5s step-end infinite;
+        }
+        @keyframes blinkText {
+            50% { opacity: 0.3; }
+        }
+
+        /* ===== COUNTDOWN (بدون إيموجي) ===== */
+        .countdown-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 65;
+            background: #000;
+            border: 3px solid #ff0000;
+            border-radius: 12px;
+            padding: 20px 30px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 0 60px rgba(255, 0, 0, 0.9);
+            animation: popupBounce 0.4s ease-out;
+        }
+        .countdown-popup.active {
+            display: block;
+        }
+        .countdown-number {
+            font-size: 60px;
+            color: #ff0000;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 30px #ff0000;
+            animation: countPulse 1s ease-in-out infinite;
+        }
+        @keyframes countPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .countdown-label {
+            color: #ff6666;
+            font-size: 12px;
+            letter-spacing: 3px;
+            font-family: 'Tahoma', sans-serif;
+            margin-top: 5px;
+        }
+
+        /* ===== ALERT OVERLAY ===== */
+        .alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.08);
+            z-index: 15;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .alert-overlay.active {
+            opacity: 1;
+            animation: redFlash 0.3s ease-in-out 4;
+        }
+        @keyframes redFlash {
+            0%, 100% { background: rgba(255, 0, 0, 0.03); }
+            50% { background: rgba(255, 0, 0, 0.25); }
+        }
+
+        /* ===== GLITCH FLASH ===== */
+        .glitch-flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+            background: transparent;
+            opacity: 0;
+            animation: glitchHit 8s linear infinite;
+        }
+        @keyframes glitchHit {
+            0%, 94%, 96%, 98%, 100% { opacity: 0; background: transparent; }
+            95% { opacity: 0.7; background: rgba(255, 0, 0, 0.25); }
+            97% { opacity: 0.9; background: rgba(0, 255, 255, 0.2); }
+            99% { opacity: 0.6; background: rgba(255, 0, 0, 0.3); }
+        }
+
+        /* ===== SCREEN FLICKER ===== */
+        .screen-flicker {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 90;
+            background: transparent;
+            animation: flicker 10s linear infinite;
+        }
+        @keyframes flicker {
+            0%, 99.4%, 100% { opacity: 0; }
+            99.5% { opacity: 0.8; background: #000; }
+            99.6% { opacity: 0; }
+            99.7% { opacity: 0.9; background: #ff0000; }
+            99.8% { opacity: 0; background: transparent; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .terminal-body { font-size: 10px; padding: 8px; max-height: 40vh; line-height: 1.5; }
+            .terminal { max-width: 100%; border-radius: 4px; }
+            .terminal-title { font-size: 8px; letter-spacing: 1px; }
+            .top-banner { padding: 10px 10px 15px; }
+            .banner-title { font-size: clamp(1.8rem, 8vw, 3rem); }
+            .banner-image { max-width: 200px; }
+            .alert-strip { top: 125px; font-size: 7px; padding: 2px 0; }
+            .camera-indicator { top: 60px; right: 5px; padding: 5px 10px; gap: 4px; }
+            .camera-text { font-size: 8px; }
+            .webcam-popup { width: 130px; bottom: 10px; right: 5px; }
+            .webcam-fake-img { height: 55px; }
+            .countdown-popup { padding: 15px 20px; }
+            .countdown-number { font-size: 40px; }
+            .main-container { padding: 160px 5px 50px; }
+            .progress-label { font-size: 8px; }
+            .floating-commands { right: 5px; top: 140px; max-width: 150px; }
+            .floating-commands .cmd-item { font-size: 8px; padding: 4px 8px; }
+            .bottom-status { font-size: 7px; padding: 4px 8px; }
+        }
+        @media (min-width: 1200px) {
+            .terminal { max-width: 800px; }
+            .terminal-body { max-height: 55vh; font-size: 14px; }
+            .banner-image { max-width: 320px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== VIGNETTE ===== -->
+    <div class="vignette"></div>
+
+    <!-- ===== MATRIX CANVAS ===== -->
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- ===== SCREEN FLICKER ===== -->
+    <div class="screen-flicker"></div>
+
+    <!-- ===== GLITCH FLASH (on terminal) ===== -->
+    <div class="glitch-flash" id="glitchFlash"></div>
+
+    <!-- ===== TOP BANNER (نص كبير + صورة) ===== -->
+    <div class="top-banner" id="topBanner">
+        <div class="banner-title">مش قلتلك هجيبك ياروح أمك</div>
+        <img src="Fhacpic.png" alt="Fhacpic" class="banner-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22280%22%3E%3Crect width=%22280%22 height=%22280%22 fill=%22%231a0000%22/%3E%3Ctext x=%2250%22 y=%22150%22 font-size=%2220%22 fill=%22%23ff4444%22 font-family=%22sans-serif%22%3EFhacpic.png%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <!-- ===== SECONDARY ALERT STRIP ===== -->
+    <div class="alert-strip" id="alertStrip">
+        ⚠ DATA LEAK IN PROGRESS — SECURITY COMPROMISED ⚠
+    </div>
+
+    <!-- ===== FLOATING COMMANDS (يمين) ===== -->
+    <div class="floating-commands" id="floatingCommands"></div>
+
+    <!-- ===== BOTTOM STATUS BAR ===== -->
+    <div class="bottom-status" id="bottomStatus">
+        <span class="status-item"><span class="status-dot"></span> النظام: نشط</span>
+        <span class="status-item" id="statusIP">IP: 0.0.0.0</span>
+        <span class="status-item" id="statusPackets">الحزم: 0</span>
+        <span class="status-item" id="statusTime">⏱ 00:00</span>
+    </div>
+
+    <!-- ===== RED ALERT OVERLAY ===== -->
+    <div class="alert-overlay" id="alertOverlay"></div>
+
+    <!-- ===== CAMERA INDICATOR (بدون إيموجي) ===== -->
+    <div class="camera-indicator" id="cameraIndicator">
+        <span class="camera-dot"></span>
+        <span class="camera-text">CAM ACTIVE — RECORDING</span>
+    </div>
+
+    <!-- ===== WEBCAM POPUP (بدون إيموجي) ===== -->
+    <div class="webcam-popup" id="webcamPopup">
+        <div class="webcam-popup-header">كاميرا مباشرة | LIVE FEED</div>
+        <div class="webcam-popup-body">
+            <div class="webcam-fake-img">
+                <span class="cam-label">● تسجيل</span>
+            </div>
+            <div style="color:#ff4444;margin-top:4px;font-size:8px;">تم الالتقاط قبل ثانيتين</div>
+        </div>
+        <div class="webcam-popup-footer">● RECORDING ●</div>
+    </div>
+
+    <!-- ===== COUNTDOWN POPUP ===== -->
+    <div class="countdown-popup" id="countdownPopup">
+        <div class="countdown-number" id="countdownNumber">10</div>
+        <div class="countdown-label">ثواني حتى الرفع الكامل</div>
+    </div>
+
+    <!-- ===== TERMINAL ===== -->
+    <div class="main-container" id="mainContainer">
+        <div class="terminal" id="terminal">
+            <div class="terminal-header">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="terminal-title">⚠ BREACH CONSOLE — SESSION #X9F2-ALPHA</span>
+            </div>
+            <div class="terminal-body" id="terminalBody"></div>
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-label" id="progressLabel">جاري الاختراق...</div>
+                <div class="progress-bar-outer">
+                    <div class="progress-bar-inner" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    <!-- ===== SCRIPT ===== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ==================== DOM ====================
+            const terminalBody = document.getElementById('terminalBody');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressLabel = document.getElementById('progressLabel');
+            const alertOverlay = document.getElementById('alertOverlay');
+            const cameraIndicator = document.getElementById('cameraIndicator');
+            const webcamPopup = document.getElementById('webcamPopup');
+            const countdownPopup = document.getElementById('countdownPopup');
+            const countdownNumber = document.getElementById('countdownNumber');
+            const mainContainer = document.getElementById('mainContainer');
+            const topBanner = document.getElementById('topBanner');
+            const alertStrip = document.getElementById('alertStrip');
+            const floatingCommands = document.getElementById('floatingCommands');
+            const statusIP = document.getElementById('statusIP');
+            const statusPackets = document.getElementById('statusPackets');
+            const statusTime = document.getElementById('statusTime');
+            const matrixCanvas = document.getElementById('matrixCanvas');
+            const ctx = matrixCanvas.getContext('2d');
+
+            // ==================== MATRIX RAIN ====================
+            let matrixChars =
+                'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*<>?/\\|{}[]^~!';
+            let matrixDrops = [];
+            let matrixFontSize = 14;
+            let matrixColumns = 0;
+
+            function initMatrix() {
+                matrixCanvas.width = window.innerWidth;
+                matrixCanvas.height = window.innerHeight;
+                matrixFontSize = Math.max(10, Math.floor(window.innerWidth / 45));
+                matrixColumns = Math.floor(matrixCanvas.width / matrixFontSize);
+                matrixDrops = [];
+                for (let i = 0; i < matrixColumns; i++) {
+                    matrixDrops[i] = Math.floor(Math.random() * -80);
+                }
+            }
+
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0,0,0,0.06)';
+                ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+                for (let i = 0; i < matrixDrops.length; i++) {
+                    const char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                    const x = i * matrixFontSize;
+                    const y = matrixDrops[i] * matrixFontSize;
+                    const alpha = Math.random() * 0.6 + 0.2;
+                    if (Math.random() < 0.3) {
+                        ctx.fillStyle = `rgba(255,20,20,${alpha})`;
+                    } else {
+                        ctx.fillStyle = `rgba(0,255,65,${alpha * 0.7})`;
+                    }
+                    ctx.fillText(char, x, y);
+                    if (y > matrixCanvas.height && Math.random() > 0.97) {
+                        matrixDrops[i] = 0;
+                    }
+                    matrixDrops[i]++;
+                }
+            }
+            initMatrix();
+            window.addEventListener('resize', initMatrix);
+            const matrixInterval = setInterval(drawMatrix, 40);
+
+            // ==================== HELPERS ====================
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            function addLogLine(html, delay = 0) {
+                return new Promise(async (resolve) => {
+                    if (delay > 0) await sleep(delay);
+                    const line = document.createElement('div');
+                    line.className = 'log-line';
+                    line.innerHTML = html;
+                    terminalBody.appendChild(line);
+                    requestAnimationFrame(() => {
+                        line.classList.add('visible');
+                    });
+                    terminalBody.scrollTop = terminalBody.scrollHeight;
+                    resolve();
+                });
+            }
+
+            function updateProgress(width, label) {
+                progressContainer.classList.add('active');
+                progressBar.style.width = width + '%';
+                progressLabel.textContent = label;
+            }
+
+            function shakeScreen() {
+                mainContainer.classList.add('shake');
+                setTimeout(() => mainContainer.classList.remove('shake'), 500);
+            }
+
+            function flashRed(times = 3) {
+                let count = 0;
+                alertOverlay.classList.add('active');
+                const interval = setInterval(() => {
+                    count++;
+                    if (count >= times * 2) {
+                        clearInterval(interval);
+                        alertOverlay.classList.remove('active');
+                    }
+                }, 300);
+            }
+
+            // ==================== FLOATING COMMANDS (بدون إيموجي) ====================
+            const floatingMessages = [
+                'تتبع GPS...',
+                'فحص النظام...',
+                'كسر التشفير...',
+                'نسخ الملفات...',
+                'تحليل الشبكة...',
+                'اختراق الكاميرا...',
+                'رفع البيانات...',
+                'اختراق كلمات المرور...',
+                'قراءة الرسائل...',
+                'حذف السجلات...'
+            ];
+            let floatingIndex = 0;
+
+            function addFloatingCommand() {
+                const msg = floatingMessages[floatingIndex % floatingMessages.length];
+                const item = document.createElement('div');
+                item.className = 'cmd-item';
+                item.innerHTML = `<span class="cmd-icon">></span> ${msg}`;
+                floatingCommands.appendChild(item);
+                floatingIndex++;
+                while (floatingCommands.children.length > 5) {
+                    floatingCommands.removeChild(floatingCommands.firstChild);
+                }
+            }
+
+            // ==================== BOTTOM STATUS ====================
+            let packetCount = 0;
+
+            function updateStatusBar(ip) {
+                if (ip) statusIP.textContent = 'IP: ' + ip;
+                packetCount += Math.floor(Math.random() * 50) + 10;
+                statusPackets.textContent = 'الحزم: ' + packetCount;
+                const now = new Date();
+                const secs = String(now.getSeconds()).padStart(2, '0');
+                const mins = String(now.getMinutes()).padStart(2, '0');
+                statusTime.textContent = '⏱ ' + mins + ':' + secs;
+            }
+
+            // ==================== SOUND EFFECTS ====================
+            let audioCtx = null;
+
+            function playScarySound(freq = 800, duration = 200, count = 3) {
+                try {
+                    if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                    for (let i = 0; i < count; i++) {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.frequency.value = freq + (i * 100);
+                        osc.type = 'sawtooth';
+                        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + i * 0.3);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.3 + duration / 1000);
+                        osc.start(audioCtx.currentTime + i * 0.3);
+                        osc.stop(audioCtx.currentTime + i * 0.3 + duration / 1000);
+                    }
+                } catch (e) { /* ignore */ }
+            }
+
+            // ==================== API CALLS ====================
+            async function getRealIP() {
+                try {
+                    const resp = await fetch('https://api.ipify.org?format=json');
+                    const data = await resp.json();
+                    return data.ip;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async function getGeoFromIP() {
+                try {
+                    const resp = await fetch('https://ipapi.co/json/');
+                    if (!resp.ok) throw new Error('Rate limited');
+                    const data = await resp.json();
+                    return {
+                        city: data.city || 'Unknown',
+                        region: data.region || 'Unknown',
+                        country: data.country_name || 'Unknown',
+                        isp: data.org || 'Unknown ISP',
+                    };
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function getGeolocation() {
+                return new Promise((resolve) => {
+                    if (!navigator.geolocation) {
+                        resolve(null);
+                        return;
+                    }
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            resolve({
+                                lat: pos.coords.latitude,
+                                lng: pos.coords.longitude,
+                                accuracy: pos.coords.accuracy,
+                            });
+                        },
+                        () => {
+                            resolve(null);
+                        }, {
+                            enableHighAccuracy: true,
+                            timeout: 8000,
+                            maximumAge: 0,
+                        }
+                    );
+                });
+            }
+
+            function getDeviceInfo() {
+                return {
+                    cpuCores: navigator.hardwareConcurrency || 'Unknown',
+                    ram: navigator.deviceMemory || 'Unknown',
+                    screenW: screen.width,
+                    screenH: screen.height,
+                    colorDepth: screen.colorDepth,
+                    platform: navigator.platform || 'Unknown',
+                    language: navigator.language,
+                    browser: (() => {
+                        const ua = navigator.userAgent;
+                        if (ua.includes('Chrome') && !ua.includes('Edg')) return 'Chrome';
+                        if (ua.includes('Firefox')) return 'Firefox';
+                        if (ua.includes('Safari') && !ua.includes('Chrome')) return 'Safari';
+                        if (ua.includes('Edg')) return 'Edge';
+                        return 'Unknown';
+                    })(),
+                    connection: navigator.connection ? navigator.connection.downlink + ' Mbps' :
+                        'Unknown',
+                };
+            }
+
+            async function getBatteryInfo() {
+                try {
+                    if ('getBattery' in navigator) {
+                        const battery = await navigator.getBattery();
+                        return {
+                            level: Math.round(battery.level * 100) + '%',
+                            charging: battery.charging ? 'نعم' : 'لا',
+                        };
+                    }
+                } catch (e) {}
+                return null;
+            }
+
+            // ==================== COUNTDOWN ====================
+            async function showCountdown(seconds = 10) {
+                countdownPopup.classList.add('active');
+                for (let i = seconds; i >= 0; i--) {
+                    countdownNumber.textContent = i;
+                    if (i <= 3) {
+                        countdownNumber.style.color = '#ff0000';
+                        countdownNumber.style.textShadow = '0 0 40px #ff0000, 0 0 80px #ff0000';
+                        countdownNumber.style.animation = 'countPulse 0.3s ease-in-out infinite';
+                        playScarySound(1200, 150, 2);
+                    } else if (i <= 6) {
+                        playScarySound(600, 100, 1);
+                    }
+                    await sleep(1000);
+                }
+                countdownPopup.classList.remove('active');
+                countdownNumber.style.color = '#ff0000';
+                countdownNumber.style.textShadow = '0 0 30px #ff0000';
+                countdownNumber.style.animation = 'countPulse 1s ease-in-out infinite';
+            }
+
+            // ==================== MAIN PRANK SEQUENCE ====================
+            async function runPrank() {
+                terminalBody.innerHTML = '';
+                const ipPromise = getRealIP();
+                const geoPromise = getGeoFromIP();
+                const geoLocPromise = getGeolocation();
+                const batteryPromise = getBatteryInfo();
+
+                updateProgress(3, 'تهيئة الاتصال...');
+                await addLogLine(
+                    '<span class="prefix">[INIT]</span> <span class="danger">⚠ جاري إنشاء اتصال مشفر...</span>',
+                    150);
+                await addLogLine(
+                    '<span class="prefix">[INIT]</span> <span class="warning">تم اكتشاف جدار حماية... محاولة التجاوز...</span>',
+                    250);
+                await addLogLine(
+                    '<span class="prefix">[INIT]</span> <span class="success">✓ تم الاتصال بالعقدة الرئيسية</span>',
+                    200);
+                updateProgress(8, 'الاتصال نشط...');
+                addFloatingCommand();
+
+                updateProgress(15, 'تتبع عنوان IP...');
+                await addLogLine('', 150);
+                await addLogLine(
+                    '<span class="prefix">[TRACE]</span> <span class="cmd">بدء تتبع المسار...</span>', 200);
+                await addLogLine(
+                    '<span class="prefix">[TRACE]</span> المرور عبر: <span class="highlight">192.168.1.1</span> → <span class="highlight">10.0.0.1</span>',
+                    300);
+                const realIP = await ipPromise;
+                const displayIP = realIP || '197.54.' + Math.floor(Math.random() * 200 + 30) + '.' + Math.floor(
+                    Math.random() * 200 + 30);
+                await addLogLine(
+                    '<span class="prefix">[TRACE]</span> <span class="danger">⚠ تم تحديد IP:</span> <span class="critical">' +
+                    displayIP + '</span>', 400);
+                statusIP.textContent = 'IP: ' + displayIP;
+                updateStatusBar(displayIP);
+
+                const geoData = await geoPromise;
+                if (geoData && geoData.city !== 'Unknown') {
+                    await addLogLine(
+                        '<span class="prefix">[GEO]</span> الموقع: <span class="highlight">' + geoData.city + '، ' +
+                        geoData.country + '</span>', 300);
+                    await addLogLine(
+                        '<span class="prefix">[GEO]</span> مزود الخدمة: <span class="highlight">' + geoData.isp +
+                        '</span>', 200);
+                }
+                updateProgress(25, 'تم تحديد الموقع العام...');
+                addFloatingCommand();
+                await sleep(400);
+
+                updateProgress(32, 'الاتصال بنظام GPS...');
+                await addLogLine('', 150);
+                await addLogLine(
+                    '<span class="prefix">[GPS]</span> <span class="cmd">الاتصال بالأقمار الصناعية...</span>', 250);
+                await addLogLine(
+                    '<span class="prefix">[GPS]</span> الأقمار المتصلة: <span class="highlight">GPS-27A, GPS-14B, GLONASS-03</span>',
+                    300);
+                const geoLoc = await geoLocPromise;
+                updateProgress(40, 'تم الحصول على الإحداثيات...');
+                if (geoLoc) {
+                    await addLogLine(
+                        '<span class="prefix">[GPS]</span> <span class="danger">⚠ تم تحديد موقعك بدقة!</span>', 350);
+                    await addLogLine(
+                        '<span class="prefix">[GPS]</span> خط العرض: <span class="highlight">' + geoLoc.lat.toFixed(
+                            6) + '°</span>', 200);
+                    await addLogLine(
+                        '<span class="prefix">[GPS]</span> خط الطول: <span class="highlight">' + geoLoc.lng.toFixed(
+                            6) + '°</span>', 200);
+                } else {
+                    const fakeLat = (30.0444 + (Math.random() - 0.5) * 2.5).toFixed(6);
+                    const fakeLng = (31.2357 + (Math.random() - 0.5) * 2.5).toFixed(6);
+                    await addLogLine(
+                        '<span class="prefix">[GPS]</span> <span class="danger">⚠ تجاوز حماية الموقع... تم التحديد!</span>',
+                        350);
+                    await addLogLine(
+                        '<span class="prefix">[GPS]</span> خط العرض: <span class="highlight">' + fakeLat + '°</span>',
+                        200);
+                    await addLogLine(
+                        '<span class="prefix">[GPS]</span> خط الطول: <span class="highlight">' + fakeLng + '°</span>',
+                        200);
+                }
+                await addLogLine(
+                    '<span class="prefix">[GPS]</span> <span class="warning">جاري إرسال الإحداثيات للخادم...</span>',
+                    250);
+                updateProgress(48, 'الموقع مخترق!');
+                addFloatingCommand();
+                await sleep(500);
+
+                updateProgress(55, 'فحص الجهاز...');
+                await addLogLine('', 150);
+                await addLogLine(
+                    '<span class="prefix">[SCAN]</span> <span class="cmd">بدء فحص شامل للجهاز...</span>', 250);
+                const deviceInfo = getDeviceInfo();
+                const batteryInfo = await batteryPromise;
+                await addLogLine(
+                    '<span class="prefix">[SCAN]</span> المعالج: <span class="highlight">' + deviceInfo.cpuCores +
+                    ' نواة</span>', 200);
+                await addLogLine(
+                    '<span class="prefix">[SCAN]</span> الرام: <span class="highlight">' + (deviceInfo.ram !==
+                        'Unknown' ? deviceInfo.ram + ' جيجابايت' : '6-12 جيجابايت (تقديري)') + '</span>', 200);
+                if (batteryInfo) {
+                    await addLogLine(
+                        '<span class="prefix">[SCAN]</span> البطارية: <span class="highlight">' + batteryInfo.level +
+                        ' | الشحن: ' + batteryInfo.charging + '</span>', 200);
+                }
+                await addLogLine(
+                    '<span class="prefix">[SCAN]</span> الشاشة: <span class="highlight">' + deviceInfo.screenW + '×' +
+                    deviceInfo.screenH + ' | ' + deviceInfo.colorDepth + '-بت</span>', 200);
+                await addLogLine(
+                    '<span class="prefix">[SCAN]</span> النظام: <span class="highlight">' + deviceInfo.platform +
+                    '</span>', 180);
+                await addLogLine(
+                    '<span class="prefix">[SCAN]</span> المتصفح: <span class="highlight">' + deviceInfo.browser +
+                    '</span> | اللغة: <span class="highlight">' + deviceInfo.language + '</span>', 180);
+                updateProgress(62, 'بصمة الجهاز مسجلة...');
+                addFloatingCommand();
+                await sleep(400);
+
+                updateProgress(68, 'اختراق النظام...');
+                await addLogLine('', 150);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> <span class="cmd">تجاوز صلاحيات النظام...</span>', 250);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> <span class="success">✓ تم الحصول على صلاحيات ROOT</span>',
+                    300);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> فحص: <span class="highlight">/storage/emulated/0/</span>',
+                    250);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> 📁 DCIM: <span class="highlight">347 صورة، 12 فيديو</span>',
+                    250);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> 📁 Downloads: <span class="highlight">89 ملف</span>', 200);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> 📁 Documents: <span class="highlight">56 مستند</span>', 200);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> 📁 WhatsApp: <span class="highlight">قاعدة بيانات المحادثات (مشفرة)</span>',
+                    300);
+                await addLogLine(
+                    '<span class="prefix">[DEEP]</span> <span class="warning">جاري فك تشفير قاعدة بيانات الواتساب...</span>',
+                    350);
+                updateProgress(75, 'الملفات تم فهرستها...');
+                addFloatingCommand();
+                await sleep(500);
+
+                updateProgress(80, 'استخراج كلمات المرور...');
+                await addLogLine('', 150);
+                await addLogLine(
+                    '<span class="prefix">[CRED]</span> <span class="danger">⚠ الوصول إلى مدير كلمات المرور!</span>',
+                    350);
+                await addLogLine(
+                    '<span class="prefix">[CRED]</span> فيسبوك: <span class="highlight">******@gmail.com</span> | كلمة السر: <span style="color:#ff4444;">•••••••••••</span>',
+                    400);
+                await addLogLine(
+                    '<span class="prefix">[CRED]</span> انستجرام: <span class="highlight">@******_****</span> | كلمة السر: <span style="color:#ff4444;">••••••••</span>',
+                    350);
+                await addLogLine(
+                    '<span class="prefix">[CRED]</span> جيميل: <span class="highlight">******@gmail.com</span> | كلمة السر: <span style="color:#ff4444;">••••••••••</span>',
+                    350);
+                await addLogLine(
+                    '<span class="prefix">[CRED]</span> <span class="warning">تم العثور على 17 كلمة مرور محفوظة</span>',
+                    300);
+                updateProgress(86, 'كلمات المرور مسربة...');
+                addFloatingCommand();
+                await sleep(400);
+
+                updateProgress(89, 'تفعيل الكاميرا...');
+                await addLogLine('', 150);
+                await addLogLine(
+                    '<span class="prefix">[CAM]</span> <span class="cmd">اختبار الوصول للكاميرا...</span>', 250);
+                cameraIndicator.classList.add('active');
+                await addLogLine(
+                    '<span class="prefix">[CAM]</span> <span class="danger">⚠ تم الوصول إلى الكاميرا الأمامية!</span>',
+                    400);
+                await addLogLine(
+                    '<span class="prefix">[CAM]</span> الحالة: <span class="danger">● تسجيل فيديو...</span>', 250);
+                setTimeout(() => {
+                    webcamPopup.classList.add('active');
+                }, 600);
+                await addLogLine(
+                    '<span class="prefix">[CAM]</span> <span class="warning">تم التقاط صورة للوجه...</span>', 350);
+                await addLogLine(
+                    '<span class="prefix">[CAM]</span> <span class="highlight">جاري تحليل ملامح الوجه...</span>',
+                300);
+                updateProgress(92, 'الكاميرا مخترقة!');
+                addFloatingCommand();
+                playScarySound(1000, 300, 3);
+                await sleep(500);
+
+                updateProgress(95, 'تجهيز الرفع النهائي...');
+                await addLogLine('', 150);
+                await addLogLine(
+                    '<span class="prefix">[UPLOAD]</span> <span class="danger">⚠ جاري رفع البيانات للخادم...</span>',
+                    350);
+                await addLogLine(
+                    '<span class="prefix">[UPLOAD]</span> الملفات المرفوعة: <span class="highlight">الصور (347)</span>',
+                    250);
+                await addLogLine(
+                    '<span class="prefix">[UPLOAD]</span> الملفات المرفوعة: <span class="highlight">المستندات (56)</span>',
+                    200);
+                await addLogLine(
+                    '<span class="prefix">[UPLOAD]</span> الملفات المرفوعة: <span class="highlight">كلمات المرور (17)</span>',
+                    200);
+                await addLogLine(
+                    '<span class="prefix">[UPLOAD]</span> الملفات المرفوعة: <span class="highlight">صورة الوجه (1)</span>',
+                    250);
+
+                flashRed(4);
+                shakeScreen();
+                await addLogLine(
+                    '<span class="prefix">[!!!]</span> <span class="critical">⚠ بدء العد التنازلي للرفع الكامل!</span>',
+                    300);
+                await showCountdown(10);
+
+                updateProgress(100, 'اكتمل الرفع!');
+                await addLogLine(
+                    '<span class="prefix">[!!!]</span> <span class="critical">⚠ تم رفع جميع البيانات!</span>', 300);
+                await addLogLine(
+                    '<span class="prefix">[SYS]</span> <span class="danger">جاري إغلاق الجلسة...</span>', 300);
+                flashRed(3);
+                shakeScreen();
+                playScarySound(400, 500, 5);
+                await sleep(1000);
+
+                // ===== FINISH: إخفاء العناصر المخيفة وإظهار الرسالة النهائية =====
+                cameraIndicator.classList.remove('active');
+                webcamPopup.classList.remove('active');
+                countdownPopup.classList.remove('active');
+                progressContainer.classList.remove('active');
+                alertOverlay.classList.remove('active');
+                // نُبقي البانر العلوي (top-banner) ظاهراً لأنه يحتوي النص والصورة المطلوبة
+                // لكن يمكن إخفاء الشريط الثانوي
+                alertStrip.style.display = 'none';
+                document.querySelector('.floating-commands').style.display = 'none';
+                document.querySelector('.bottom-status').style.display = 'none';
+
+                terminalBody.innerHTML = '';
+                const finalLine = document.createElement('div');
+                finalLine.className = 'log-line visible';
+                finalLine.style.textAlign = 'center';
+                finalLine.style.fontSize = '2em';
+                finalLine.style.color = '#ffcc00';
+                finalLine.style.textShadow = '0 0 30px #ffcc00';
+                finalLine.innerHTML = '✅ تم إرسال جميع البيانات';
+                terminalBody.appendChild(finalLine);
+
+                localStorage.setItem('hackCompleted', 'true');
+            }
+
+            // ==================== LOCAL STORAGE CHECK ====================
+            function checkLocalStorage() {
+                const alreadyHacked = localStorage.getItem('hackCompleted');
+                if (alreadyHacked === 'true') {
+                    // إخفاء كل العناصر المخيفة وعرض الرسالة مباشرة
+                    terminalBody.innerHTML = '';
+                    progressContainer.classList.remove('active');
+                    alertStrip.style.display = 'none';
+                    document.querySelector('.floating-commands').style.display = 'none';
+                    document.querySelector('.bottom-status').style.display = 'none';
+                    cameraIndicator.classList.remove('active');
+                    webcamPopup.classList.remove('active');
+                    countdownPopup.classList.remove('active');
+                    alertOverlay.classList.remove('active');
+
+                    const line = document.createElement('div');
+                    line.className = 'log-line visible';
+                    line.style.textAlign = 'center';
+                    line.style.fontSize = '2em';
+                    line.style.color = '#ffcc00';
+                    line.style.textShadow = '0 0 30px #ffcc00';
+                    line.innerHTML = '✅ تم إرسال جميع البيانات';
+                    terminalBody.appendChild(line);
+
+                    // نبقي البانر العلوي ظاهراً لأنه يحتوي النص والصورة
+                    // يمكن أن نجعله غير متحرك أو نثبته
+                    return true;
+                }
+                return false;
+            }
+
+            // ==================== START ====================
+            if (!checkLocalStorage()) {
+                setTimeout(() => {
+                    runPrank().catch((err) => {
+                        console.error('Prank error:', err);
+                        terminalBody.innerHTML =
+                            '<div style="color:#ff4444;text-align:center;font-size:1.5em;">⚠️ حدث خطأ، الرجاء إعادة التحميل</div>';
+                    });
+                }, 500);
+            }
+
+            // ==================== PERIODIC UPDATES ====================
+            setInterval(() => {
+                addFloatingCommand();
+            }, 4000);
+
+            setInterval(() => {
+                updateStatusBar(null);
+            }, 3000);
+
+            // ==================== CLEANUP ====================
+            window.addEventListener('beforeunload', () => {
+                clearInterval(matrixInterval);
+            });
+
+            // Console (مرعبة بدون إيموجي)
+            console.log('%c🚨 تنبيه أمني عاجل | URGENT SECURITY ALERT',
+                'color:red;font-size:35px;font-weight:bold;text-shadow:0 0 20px red;');
+            console.log('%cتم اكتشاف اختراق في جهازك... | Breach detected on your device...',
+                'color:orange;font-size:18px;');
+            console.log('%cجميع بياناتك تم جمعها ونقلها إلى الخادم.', 'color:#ff4444;font-size:16px;');
+
+        })();
+    </script>
+</body>
+</html>
